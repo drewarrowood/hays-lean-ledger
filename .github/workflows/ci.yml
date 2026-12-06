@@ -1,0 +1,31 @@
+name: CI
+
+on:
+  push:
+    branches: ["main"]
+  pull_request:
+    branches: ["main"]
+  workflow_dispatch:
+
+jobs:
+  build:
+    name: lake build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Build with Lean
+        uses: leanprover/lean-action@v1.7.1
+        with:
+          build: true
+          test: false
+          lint: false
+          auto-config: false
+
+      - name: Reject sorry
+        run: |
+          if grep -RIn --include='*.lean' -E '(^|[^A-Za-z0-9_])sorry([^A-Za-z0-9_]|$)' .; then
+            echo "sorry is not allowed"
+            exit 1
+          fi

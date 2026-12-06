@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Moses Michael Hays: a double-entry ledger in Lean</title>
+  <style>
+    :root { color-scheme: light dark; }
+    body {
+      font-family: "Iowan Old Style", Palatino, Georgia, serif;
+      line-height: 1.55;
+      max-width: 42rem;
+      margin: 2.5rem auto;
+      padding: 0 1.25rem 3rem;
+    }
+    h1 { font-size: 1.7rem; line-height: 1.25; }
+    h2 { font-size: 1.2rem; margin-top: 2rem; }
+    code, pre { font-family: ui-monospace, "SF Mono", Consolas, monospace; }
+    code { font-size: 0.92em; }
+    pre {
+      font-size: 0.82rem;
+      line-height: 1.45;
+      overflow-x: auto;
+      padding: 0.8rem 1rem;
+      background: rgba(127, 127, 127, 0.12);
+    }
+    table { border-collapse: collapse; width: 100%; font-size: 0.95rem; }
+    th, td { text-align: left; vertical-align: top; padding: 0.35rem 0.6rem 0.35rem 0; }
+    th { border-bottom: 1px solid rgba(127, 127, 127, 0.45); }
+    a { color: inherit; }
+  </style>
+</head>
+<body>
+  <h1>Moses Michael Hays: a double-entry ledger in Lean</h1>
+
+  <p>A finite ledger of balanced double entries always has trial balance zero, and posting another balanced entry keeps that balance.</p>
+
+  <p>The certificate does not show that any entry is true: Lean checks steps, not definitions, premises or data, so the proof can't tell a forged invoice from a true one.</p>
+
+  <h2>House likeness</h2>
+
+  <p>This is a house likeness project. It is fail-able and takes errata.</p>
+
+  <p>It is a likeness of a point Moses Michael Hays (1739–1805), Boston merchant, insurer and banker, made in a house discussion about computer-checked proofs. A trial balance is the merchant's computer-checked proof. It shows the books are consistent, but not that any entry is true. A forged invoice posted on both sides balances perfectly.</p>
+
+  <h2>The books and the world</h2>
+
+  <p>An entry is a list of debit legs and a list of credit legs. A leg names an account and a number of cents. The entry is balanced when the two sides total the same. A ledger is a finite list of entries. The trial balance is total debits minus total credits.</p>
+
+  <p>If every entry balances, that difference is zero, for any finite journal. Posting one more balanced entry keeps the journal balanced entry by entry, and keeps a zero trial balance. The second fact needs only that the trial balance was already zero. Two slips can cancel: debit inventory 5 and credit accounts payable 3, then the other way around. Neither entry balances, and the trial balance is zero.</p>
+
+  <p>The world is a separate list of events. The only event here is goods received on credit, which adds the same number of cents to the goods actually on hand and to the debt actually incurred. The books match the world when book inventory equals those goods and book payables equal that debt.</p>
+
+  <p>The posting for a real delivery is debit inventory, credit accounts payable. The same ink is a forgery when the goods never came. Against a world in which nothing was delivered, that one entry still balances, and the book inventory is not the actual inventory. The same extra invoice can be posted on top of the true journal of any world: the books stay balanced, and the inventory is high by the forged amount.</p>
+
+  <p>So there is a balanced ledger that does not match the world. Nothing of the form "balanced implies true" holds.</p>
+
+  <p>The books do match the world under an extra premise: the journal is exactly the world's own events, each posted as the entry that event justifies. That premise is what makes the books true. Balance follows from it, and the match is not proved from the trial balance. The forged journal is balanced and is not the journal of the silent world, so balance does not supply the premise. The checker never does. The forged entry and the true entry are the same definition.</p>
+
+  <p>There is no Mathlib. The development is plain Lean 4.</p>
+
+  <h2>Theorems</h2>
+
+  <table>
+    <thead>
+      <tr><th>Theorem</th><th>What it says</th></tr>
+    </thead>
+    <tbody>
+      <tr><td><code>balanced_ledger_trialBalance</code></td><td>Balanced entries give trial balance zero.</td></tr>
+      <tr><td><code>post_preserves_balanced</code></td><td>Posting a balanced entry keeps every entry balanced.</td></tr>
+      <tr><td><code>post_preserves_trialBalance</code></td><td>Posting a balanced entry keeps a zero trial balance.</td></tr>
+      <tr><td><code>compensating_errors</code></td><td>Two unbalanced slips can still trial-balance to zero.</td></tr>
+      <tr><td><code>forgedInvoice_balanced</code></td><td>Debit inventory, credit accounts payable, for any amount, balances.</td></tr>
+      <tr><td><code>forged_balances_but_untrue</code></td><td>That journal balances, and its inventory is not the silent world's.</td></tr>
+      <tr><td><code>exists_balanced_untrue</code></td><td>Some balanced ledger does not match its world.</td></tr>
+      <tr><td><code>balance_does_not_imply_truth</code></td><td>"Balanced implies true" does not hold.</td></tr>
+      <tr><td><code>balanced_forgery_on_any_world</code></td><td>One forged invoice spoils any world and still balances.</td></tr>
+      <tr><td><code>truth_lives_in_the_premise</code></td><td>The journal of the world's own events matches that world.</td></tr>
+      <tr><td><code>backed_implies_match</code></td><td>The backing premise, not the trial balance, gives the match.</td></tr>
+      <tr><td><code>balance_does_not_supply_the_premise</code></td><td>A balanced journal need not be the journal of the world.</td></tr>
+    </tbody>
+  </table>
+
+  <p>The names are in the <code>HaysLedger</code> namespace.</p>
+
+  <h2>How to build</h2>
+
+  <p>The toolchain is Lean <code>v4.36.0</code>, pinned in <code>lean-toolchain</code>. With elan installed:</p>
+
+  <pre><code>lake build</code></pre>
+
+  <p><code>lake build</code> checks the proofs and the <code>#guard</code> examples (a 40-cent forgery trials to 0 while book inventory is 40, and the compensating slips trial to 0). It also checks the axiom text below.</p>
+
+  <p>Continuous integration is <code>.github/workflows/ci.yml</code>. It runs <code>lake build</code> with <code>leanprover/lean-action@v1.7.1</code>, which installs the toolchain from <code>lean-toolchain</code> via elan. The job also rejects <code>sorry</code>.</p>
+
+  <h2>Axioms</h2>
+
+  <p><code>#print axioms</code> in <code>HaysLedger/Axioms.lean</code> reports that each theorem depends on no axioms. <code>lake build</code> locks that text with <code>#guard_msgs</code>. The same output is in <code>AXIOMS.md</code>.</p>
+
+  <pre><code>'HaysLedger.balanced_totals' does not depend on any axioms
+'HaysLedger.balanced_ledger_trialBalance' does not depend on any axioms
+'HaysLedger.post_preserves_balanced' does not depend on any axioms
+'HaysLedger.post_preserves_trialBalance' does not depend on any axioms
+'HaysLedger.slipHigh_unbalanced' does not depend on any axioms
+'HaysLedger.slipLow_unbalanced' does not depend on any axioms
+'HaysLedger.compensating_errors' does not depend on any axioms
+'HaysLedger.forgedInvoice_balanced' does not depend on any axioms
+'HaysLedger.forged_still_balances' does not depend on any axioms
+'HaysLedger.bookInventory_forged' does not depend on any axioms
+'HaysLedger.bookPayables_forged' does not depend on any axioms
+'HaysLedger.forged_inventory_disagrees' does not depend on any axioms
+'HaysLedger.forged_disagrees' does not depend on any axioms
+'HaysLedger.forged_balances_but_untrue' does not depend on any axioms
+'HaysLedger.exists_balanced_untrue' does not depend on any axioms
+'HaysLedger.balance_does_not_imply_truth' does not depend on any axioms
+'HaysLedger.accounts_of_events' does not depend on any axioms
+'HaysLedger.map_entry_balanced' does not depend on any axioms
+'HaysLedger.ledgerOf_balanced' does not depend on any axioms
+'HaysLedger.backed_implies_match' does not depend on any axioms
+'HaysLedger.truth_lives_in_the_premise' does not depend on any axioms
+'HaysLedger.balance_does_not_supply_the_premise' does not depend on any axioms
+'HaysLedger.balanced_forgery_on_any_world' does not depend on any axioms
+'HaysLedger.Arith.add_zero' does not depend on any axioms
+'HaysLedger.Arith.ofNat_inj' does not depend on any axioms
+'HaysLedger.Arith.natCast_sub_zero' does not depend on any axioms
+'HaysLedger.Arith.subNatNat_eq_zero' does not depend on any axioms
+'HaysLedger.Arith.natCast_sub_eq_subNatNat' does not depend on any axioms
+'HaysLedger.Arith.natCast_sub_self' does not depend on any axioms
+'HaysLedger.Arith.natCast_sub_eq_zero' does not depend on any axioms
+'HaysLedger.Arith.add_ne_self_right' does not depend on any axioms
+'HaysLedger.Arith.natCast_add_ne' does not depend on any axioms</code></pre>
+</body>
+</html>

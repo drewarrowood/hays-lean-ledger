@@ -1,0 +1,6 @@
+name = "hays-ledger"
+version = "0.1.0"
+defaultTargets = ["HaysLedger"]
+
+[[lean_lib]]
+name = "HaysLedger"
